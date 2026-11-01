@@ -74,6 +74,20 @@
               </button>
             </div>
 
+            <div
+              v-else-if="field.type === 'checkbox'"
+              class="flex items-center"
+              :class="getCheckboxAlignClass(field.align)"
+            >
+              <input
+                :id="field.name"
+                v-model="formData[field.name]"
+                type="checkbox"
+                :disabled="isFieldViewOnly(field)"
+                class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+              />
+            </div>
+
             <!-- View Only Layout -->
             <div
               v-else-if="isFieldViewOnly(field)"
@@ -158,7 +172,7 @@
                 type="date"
                 :value="normalizeDateValue(formData[field.name])"
                 @input="formData[field.name] = $event.target.value"
-                @click="openDatePicker"
+                @click="openPicker"
                 class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
             </div>
@@ -171,6 +185,14 @@
               @input="sanitizeNumericInput($event, field)"
               @blur="formatCurrencyInput($event, field)"
               class="px-2 py-1 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
+            />
+            <input
+              v-else-if="field.type === 'time'"
+              :id="field.name"
+              type="time"
+              v-model="formData[field.name]"
+              @click="openPicker"
+              class="w-full px-2 py-1 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15 cursor-pointer"
             />
             <input
               v-else
@@ -257,7 +279,7 @@ const formatDateDisplay = (value) => {
   return `${dateValue.slice(8, 10)}/${dateValue.slice(5, 7)}/${dateValue.slice(0, 4)}`;
 };
 
-const openDatePicker = (event) => {
+const openPicker = (event) => {
   const input = event.currentTarget;
   if (typeof input.showPicker === "function") input.showPicker();
 };
@@ -292,6 +314,12 @@ const getColWidthClass = (width) => {
   const spans = { 6: "col-span-12 md:col-span-6", 12: "col-span-12" };
   return spans[width] || "col-span-12";
 };
+
+const getCheckboxAlignClass = (align = "left") => ({
+  left: "justify-start",
+  center: "justify-center",
+  right: "justify-end",
+}[align] || "justify-start");
 
 const getSelectedLabel = (field) => {
   const value = formData.value[field.name];

@@ -8,10 +8,10 @@
       thickness="6px"
     />
     <!-- Mobile toggle button -->
-    <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-gray-200 bg-white px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:hidden">
+    <div class="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-zinc-700 bg-zinc-900 px-4 text-gray-200 shadow-sm sm:gap-x-6 sm:px-6 lg:hidden">
       <button
         type="button"
-        class="-m-2.5 p-2.5 text-gray-700"
+        class="-m-2.5 rounded-md p-2.5 text-gray-200 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-gray-400"
         @click="isOpen = true"
       >
         <span class="sr-only">Open sidebar</span>
@@ -30,7 +30,7 @@
           />
         </svg>
       </button>
-      <div class="flex-1 text-sm font-semibold leading-6 text-gray-900">Dashboard</div>
+      <div class="flex-1 text-sm font-semibold leading-6 text-gray-200">Dashboard</div>
     </div>
 
     <!-- Mobile Sidebar overlay -->
@@ -64,7 +64,7 @@
       >
         <div
           v-show="isOpen"
-          class="fixed inset-y-0 left-0 flex w-full max-w-xs flex-col bg-blue-600 px-6 pb-4 pt-5"
+          class="fixed inset-y-0 left-0 flex w-full max-w-xs flex-col bg-zinc-900 px-6 pb-4 pt-5"
         >
           <div class="flex items-center justify-between mb-6">
             <NuxtLink
@@ -75,7 +75,7 @@
             </NuxtLink>
             <button
               type="button"
-              class="-m-2.5 p-2.5 text-gray-700"
+              class="-m-2.5 rounded-md p-2.5 text-gray-200 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-gray-400"
               @click="isOpen = false"
             >
               <span class="sr-only">Close sidebar</span>
@@ -126,15 +126,42 @@
               </li>
             </ul>
           </nav>
+          <div class="mt-6 border-t border-zinc-700 pt-4">
+            <NuxtLink
+              to="/profile"
+              class="block rounded-md px-2 py-2 text-sm font-semibold text-gray-200 hover:bg-zinc-700"
+              @click="isOpen = false"
+            >
+              Profile
+            </NuxtLink>
+            <button
+              type="button"
+              class="mt-1 block w-full rounded-md px-2 py-2 text-left text-sm font-semibold text-gray-200 hover:bg-zinc-700"
+              @click="logout"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </transition>
     </div>
 
     <!-- Desktop Sidebar -->
-    <div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+    <div v-show="isDesktopOpen" class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
       <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-zinc-900 px-6 pb-4">
-        <div class="flex h-16 shrink-0 items-center">
+        <div class="relative flex h-16 shrink-0 items-center">
           <span class="text-gray-200 max-w-[250px] truncate inline-block align-bottom">Welcome</span>
+          <button
+            type="button"
+            class="absolute right-0 top-4 rounded-md p-2 text-gray-200 hover:bg-zinc-700"
+            aria-label="Close sidebar"
+            @click="isDesktopOpen = false"
+          >
+            <span class="sr-only">Close sidebar</span>
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+            </svg>
+          </button>
           <!-- <img class="h-8 w-auto" src="https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600" alt="Your Company" /> -->
         </div>
         <nav class="flex flex-1 flex-col">
@@ -240,6 +267,7 @@ import { useRoute } from "vue-router";
 const session = useState("auth_session", () => null);
 const route = useRoute();
 const isOpen = ref(false);
+const isDesktopOpen = useState("desktop_sidebar_open", () => true);
 const isLoading = ref(false);
 
 
@@ -252,9 +280,9 @@ const userRole = computed(() => {
 const navigationItems = [
   { name: "Dashboard", href: "/", roles: ["admin", "staff"] },
   { name: "Attendance", href: "/attendance", roles: ["admin", "staff"] },
+  { name: "Event Calendar", href: "/event/calendar", roles: ["admin", "staff"] },
   { name: "SAMPLE", href: "/misc/sample2", roles: ["admin"] },
   { name: "Users", href: "/users/user", roles: ["admin"] }, 
-  // { name: "Calendar", href: "/calendar" },
   // { name: "Reports", href: "/reports" },
 ];
 

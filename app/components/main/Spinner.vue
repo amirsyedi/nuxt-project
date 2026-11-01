@@ -1,11 +1,11 @@
 <template>
-  <div v-if="isVisible" class="spinner-container" :class="{ 'is-full-screen': fullScreen }">
+  <div v-if="isLoading" class="spinner-container" :class="{ 'is-full-screen': fullScreen }">
     <div class="spinner" :style="spinnerStyle"></div>
   </div>
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 const props = defineProps({
   size: {
@@ -28,23 +28,6 @@ const props = defineProps({
     type: Boolean,
     default: false
   }
-});
-
-const isVisible = ref(props.isLoading);
-let hideTimer;
-
-watch(() => props.isLoading, (isLoading) => {
-  if (!isLoading) return;
-
-  clearTimeout(hideTimer);
-  isVisible.value = true;
-  hideTimer = setTimeout(() => {
-    isVisible.value = false;
-  }, 2000);
-});
-
-onBeforeUnmount(() => {
-  clearTimeout(hideTimer);
 });
 
 const spinnerStyle = computed(() => {
