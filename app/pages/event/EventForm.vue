@@ -28,10 +28,12 @@ const schema = computed(() => {
       label: "Event color",
       type: "select",
       options: [
-        { value: "bg-blue-100", label: "Blue" },
-        { value: "bg-emerald-100", label: "Green" },
-        { value: "bg-amber-100", label: "Amber" },
-        { value: "bg-violet-100", label: "Violet" },
+        { value: "bg-blue-500", label: "Blue" },
+        { value: "bg-emerald-500", label: "Green" },
+        { value: "bg-amber-500", label: "Amber" },
+        { value: "bg-violet-500", label: "Violet" },
+        { value: "bg-teal-500", label: "Teal" },
+        { value: "bg-rose-500", label: "Holiday Gazette" },
       ],
     },
   ];

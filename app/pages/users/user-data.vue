@@ -8,7 +8,7 @@
       color="#3498db"
       thickness="6px"
     />
-    <!-- <MainCard> -->
+    <MainCard>
       <!-- <MainBreadcrumb /> -->
       <DynamicForm
         :schema="schemaForm"
@@ -25,10 +25,18 @@
           @click="saveProfile"
           class="bg-green-600 hover:bg-green-500 text-white font-medium py-2.5 px-6 rounded-lg text-sm transition shadow-sm mx-1 cursor-pointer"
         >
-          Simpan
+          Create
+        </button>
+        <button
+          v-if="viewMode != 'view'"
+          type="button"
+          @click="$emit('back-to-list')"
+          class="bg-gray-600 hover:bg-gray-500 text-white font-medium py-2.5 px-6 rounded-lg text-sm transition shadow-sm mx-1 cursor-pointer"
+        >
+          Back
         </button>
       </div>
-    <!-- </MainCard> -->
+    </MainCard>
   </div>
 </template>
 
@@ -63,7 +71,7 @@ const schemaForm = {
               name: "username", 
               label: "Login ID", 
               type: "text",
-              viewOnly: true 
+              // viewOnly: true 
             }
           ],
         },
@@ -74,7 +82,8 @@ const schemaForm = {
               name: "role", 
               label: "Role", 
               type: "text", 
-              viewOnly: true 
+              hint: "Staff/Admin",
+              // viewOnly: true 
             }
           ],
         },
@@ -89,7 +98,8 @@ const schemaForm = {
             { 
               name: "ic_number", 
               label: "ID Number", 
-              type: "text", viewOnly: true 
+              type: "text", 
+              // viewOnly: true 
             }
           ],
         },

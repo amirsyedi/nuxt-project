@@ -16,20 +16,44 @@
             <p class="mt-1 text-sm text-slate-500">Drag an event to another day to reschedule it.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div
+              class="flex rounded-lg border border-slate-200 p-1"
+              role="group"
+              aria-label="Calendar view"
+            >
+              <button
+                type="button"
+                class="rounded-md px-3 py-1.5 text-sm font-medium"
+                :class="viewMode === 'month' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'"
+                :aria-pressed="viewMode === 'month'"
+                @click="viewMode = 'month'"
+              >
+                Month
+              </button>
+              <button
+                type="button"
+                class="rounded-md px-3 py-1.5 text-sm font-medium"
+                :class="viewMode === 'year' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-50'"
+                :aria-pressed="viewMode === 'year'"
+                @click="viewMode = 'year'"
+              >
+                Year
+              </button>
+            </div>
             <button
               type="button"
               class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              @click="changeMonth(-1)"
-              aria-label="Previous month"
+              @click="changePeriod(-1)"
+              :aria-label="viewMode === 'month' ? 'Previous month' : 'Previous year'"
             >
               ‹
             </button>
-            <h2 class="min-w-36 text-center font-semibold text-slate-800">{{ monthLabel }}</h2>
+            <h2 class="min-w-36 text-center font-semibold text-slate-800">{{ periodLabel }}</h2>
             <button
               type="button"
               class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-              @click="changeMonth(1)"
-              aria-label="Next month"
+              @click="changePeriod(1)"
+              :aria-label="viewMode === 'month' ? 'Next month' : 'Next year'"
             >
               ›
             </button>
@@ -50,7 +74,10 @@
           </div>
         </header>
 
-        <div class="overflow-hidden rounded-xl border border-slate-200">
+        <div
+          v-if="viewMode === 'month'"
+          class="overflow-hidden rounded-xl border border-slate-200"
+        >
           <div class="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
             <div
               v-for="weekday in weekdays"
@@ -93,13 +120,68 @@
                   "
                   @click.stop="openEvent(item)"
                 >
-                  <span
-                    class="block truncate"
-                  >{{ item.title }}</span>
+                  <span class="block truncate text-white">{{ item.title }}</span>
                 </button>
               </div>
             </div>
           </div>
+        </div>
+        <div
+          v-else
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        >
+          <section
+            v-for="month in yearMonths"
+            :key="month.label"
+            class="overflow-hidden rounded-lg border border-slate-200"
+            :aria-label="month.label"
+          >
+            <h3 class="border-b border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-800">{{ month.label }}</h3>
+            <div class="grid grid-cols-7 border-b border-slate-100">
+              <span
+                v-for="weekday in weekdays"
+                :key="weekday"
+                class="py-1 text-center text-[10px] font-medium text-slate-500"
+                >{{ weekday[0] }}</span
+              >
+            </div>
+            <div class="grid grid-cols-7 p-1">
+              <div
+                v-for="day in month.days"
+                :key="day.date"
+                class="flex aspect-square min-w-0 flex-col items-center justify-center gap-0.5 rounded hover:bg-blue-50"
+                @dragover.prevent="dropTarget = day.date"
+                @dragleave="dropTarget = null"
+                @drop.prevent="moveEvent(day.date)"
+              >
+                <button
+                  type="button"
+                  class="flex h-5 w-5 items-center justify-center rounded-full text-[11px] leading-none"
+                  :class="day.isToday ? 'bg-blue-600 font-bold text-white' : day.inMonth ? 'text-slate-700' : 'text-slate-300'"
+                  :aria-label="`Open ${yearDayLabel(day.date)}`"
+                  :title="yearDayLabel(day.date)"
+                  @click="selectYearDay(day.date)"
+                >
+                  {{ day.dayNumber }}
+                </button>
+                <span
+                  v-if="day.inMonth && eventsForDay(day.date).length"
+                  class="flex h-3 items-center gap-0.5"
+                >
+                  <button
+                    v-for="item in eventsForDay(day.date).slice(0, 3)"
+                    :key="item.id"
+                    type="button"
+                    class="h-2.5 w-2.5 rounded-full border border-white shadow-sm"
+                    :class="item.color"
+                    :aria-label="`Edit event: ${item.title}`"
+                    :title="item.title"
+                    @click.stop="openEvent(item)"
+                  ></button>
+                </span>
+              </div>
+            </div>
+          </section>
         </div>
         <p
           class="text-xs text-slate-500"
@@ -198,6 +280,7 @@ const { createEvent, getEvents, updateEvent } = useEvents();
 
 const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const visibleMonth = ref(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+const viewMode = ref("month");
 const today = new Date();
 const draggedEventId = ref(null);
 const dropTarget = ref(null);
@@ -238,13 +321,25 @@ async function loadEvents() {
 onMounted(loadEvents);
 const refresh = () => loadEvents();
 
-const monthLabel = computed(() => visibleMonth.value.toLocaleDateString(undefined, { month: "long", year: "numeric" }));
-const calendarDays = computed(() => {
-  const year = visibleMonth.value.getFullYear();
-  const month = visibleMonth.value.getMonth();
+const periodLabel = computed(() => (viewMode.value === "month" ? visibleMonth.value.toLocaleDateString(undefined, { month: "long", year: "numeric" }) : String(visibleMonth.value.getFullYear())));
+const yearMonths = computed(() =>
+  Array.from({ length: 12 }, (_, month) => {
+    const date = new Date(visibleMonth.value.getFullYear(), month, 1);
+    return {
+      label: date.toLocaleDateString(undefined, { month: "long" }),
+      days: buildMonthDays(date.getFullYear(), month),
+    };
+  }),
+);
+const calendarDays = computed(() => buildMonthDays(visibleMonth.value.getFullYear(), visibleMonth.value.getMonth(), true));
+
+function buildMonthDays(year, month, sixWeeks = false) {
   const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
   const start = new Date(year, month, 1 - firstDay.getDay());
-  return Array.from({ length: 42 }, (_, index) => {
+  const end = new Date(year, month + 1, 6 - lastDay.getDay());
+  const dayCount = sixWeeks ? 42 : Math.round((end - start) / 86400000) + 1;
+  return Array.from({ length: dayCount }, (_, index) => {
     const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
     const dateKey = toDateKey(date);
     return {
@@ -254,7 +349,7 @@ const calendarDays = computed(() => {
       isToday: dateKey === toDateKey(today),
     };
   });
-});
+}
 
 function toDateKey(date) {
   const year = date.getFullYear();
@@ -292,12 +387,24 @@ function eventSegmentStyle(item, date) {
   };
 }
 
-function changeMonth(offset) {
-  visibleMonth.value = new Date(visibleMonth.value.getFullYear(), visibleMonth.value.getMonth() + offset, 1);
+function changePeriod(offset) {
+  visibleMonth.value = new Date(visibleMonth.value.getFullYear(), visibleMonth.value.getMonth() + (viewMode.value === "month" ? offset : offset * 12), 1);
 }
 
 function goToToday() {
   visibleMonth.value = new Date(today.getFullYear(), today.getMonth(), 1);
+}
+
+function selectYearDay(date) {
+  visibleMonth.value = new Date(`${date}T00:00:00`);
+  visibleMonth.value.setDate(1);
+  viewMode.value = "month";
+}
+
+function yearDayLabel(date) {
+  const dateLabel = formatEventDate(date);
+  const dayEvents = eventsForDay(date);
+  return dayEvents.length ? `${dateLabel}: ${dayEvents.map((item) => item.title).join(", ")}` : dateLabel;
 }
 
 function openAddEvent() {
@@ -326,17 +433,19 @@ async function addEvent() {
   console.log("Adding event", eventForm.value);
   if (await $swal.confirm("", "Are you sure to add this event?")) {
     isLoading.value = true;
-    await createEvent(eventForm.value).then(async () => {
-      await refresh();
-      isModalOpen.value = false;
-      isLoading.value = false;
-      nextTick(() => {
-        $swal.success("Profil berjaya dikemaskini!", "Berjaya");  
-      }); 
-    }).catch((err) => {
-      console.error("Failed to create event:", err);
-      isLoading.value = false;
-    });
+    await createEvent(eventForm.value)
+      .then(async () => {
+        await refresh();
+        isModalOpen.value = false;
+        isLoading.value = false;
+        nextTick(() => {
+          $swal.success("Profil berjaya dikemaskini!", "Berjaya");
+        });
+      })
+      .catch((err) => {
+        console.error("Failed to create event:", err);
+        isLoading.value = false;
+      });
   }
 }
 
@@ -366,7 +475,7 @@ async function saveEventChanges() {
   const data = eventForm.value;
   const title = data.title?.trim();
   if (!selectedEvent.value || !validateEvent(data, title)) return;
-  if (!await $swal.confirm("", "Are you sure you want to update this event?")) return;
+  if (!(await $swal.confirm("", "Are you sure you want to update this event?"))) return;
 
   isLoading.value = true;
   try {
@@ -378,7 +487,7 @@ async function saveEventChanges() {
       startTime: data.fullDay ? null : data.startTime,
       endTime: data.fullDay ? null : data.endTime,
     });
-    $swal.success("Event updated successfully.", "Success");
+    // $swal.success("Event updated successfully.", "Success");
     await refresh();
     Object.assign(selectedEvent.value, {
       title,
@@ -392,7 +501,6 @@ async function saveEventChanges() {
     statusMessage.value = `${title} updated.`;
     isModalOpen.value = false;
     await nextTick();
-
   } catch (error) {
     console.error("Failed to update event:", error);
     formError.value = error instanceof Error ? error.message : "Unable to update event.";
@@ -428,7 +536,7 @@ async function moveEvent(date) {
   draggedEventId.value = null;
   dropTarget.value = null;
   isLoading.value = true;
-  console.log('Moving event:', item);
+  console.log("Moving event:", item);
   try {
     await updateEvent(item.id, {
       ...item,

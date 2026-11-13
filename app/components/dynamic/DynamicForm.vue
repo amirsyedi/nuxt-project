@@ -15,7 +15,7 @@
     <fieldset
       v-for="(fieldset, fsIndex) in schema.fieldSets"
       :key="fsIndex"
-      class="border border-gray-200 rounded-lg p-6 bg-white shadow-md"
+      class="border border-gray-200 rounded-lg p-4 bg-white shadow-md"
     >
       <legend
         v-if="fieldset.legend"
@@ -91,7 +91,7 @@
             <!-- View Only Layout -->
             <div
               v-else-if="isFieldViewOnly(field)"
-              class="px-2 py-1 bg-gray-200 border border-gray-300 rounded-md text-gray-700 text-xs font-medium"
+              class="h-8 px-2 bg-gray-200 border border-gray-300 rounded-md text-gray-700 text-xs font-medium"
             >
               {{ getSelectedLabel(field) || "..." }}
             </div>
@@ -101,7 +101,7 @@
               v-else-if="field.type === 'select'"
               :id="field.name"
               v-model="formData[field.name]"
-              class="px-2 py-1 border border-gray-300 rounded-md text-xs bg-white outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
+              class="h-8 px-2 border border-gray-300 rounded-md text-xs bg-white outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
             >
               <option
                 value=""
@@ -130,7 +130,7 @@
                 v-model="formData[field.name]"
                 @input="sanitizeNumericInput($event, field)"
                 @blur="formatCurrencyInput($event, field)"
-                class="w-full px-2 py-1 pr-14 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
+                class="w-full h-8 px-2 pr-14 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
               />
               <button
                 type="button"
@@ -145,7 +145,7 @@
               v-else-if="field.type === 'date'"
               class="relative w-full rounded-md focus-within:ring-3 focus-within:ring-blue-400/15"
             >
-              <span class="flex items-center justify-between px-2 py-1 border border-gray-300 rounded-md text-xs text-gray-700">
+              <span class="flex h-8 items-center justify-between px-2 border border-gray-300 rounded-md text-xs text-gray-700">
                 <span>{{ formatDateDisplay(formData[field.name]) }}</span>
                 <svg
                   aria-hidden="true"
@@ -184,7 +184,7 @@
               :value="formData[field.name] ?? ''"
               @input="sanitizeNumericInput($event, field)"
               @blur="formatCurrencyInput($event, field)"
-              class="px-2 py-1 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
+              class="h-8 px-2 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
             />
             <input
               v-else-if="field.type === 'time'"
@@ -192,15 +192,19 @@
               type="time"
               v-model="formData[field.name]"
               @click="openPicker"
-              class="w-full px-2 py-1 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15 cursor-pointer"
+              class="w-full h-8 px-2 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15 cursor-pointer"
             />
             <input
               v-else
               :id="field.name"
               :type="field.type"
               v-model="formData[field.name]"
-              class="px-2 py-1 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
+              class="h-8 px-2 border border-gray-300 rounded-md text-xs outline-none transition duration-200 focus:border-blue-400 focus:ring-3 focus:ring-blue-400/15"
             />
+
+            <span class="font-mono text-[11px] italic text-gray-500">
+              <span v-if="field.hint">Hint: {{ field.hint }}</span>
+            </span>
           </div>
         </div>
       </div>
