@@ -12,7 +12,7 @@ export default defineNuxtConfig({
       title: 'Nuxt Project',
       meta: [
         { name: 'description', content: 'Nuxt Project' },
-        { name: 'theme-color', content: '#2563eb' },
+        { name: 'theme-color', content: '#2b2d42' },
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' }
@@ -31,8 +31,8 @@ export default defineNuxtConfig({
       name: 'Nuxt Project',
       short_name: 'Nuxt Project',
       description: 'Nuxt Project',
-      theme_color: '#2563eb',
-      background_color: '#ffffff',
+      theme_color: '#2b2d42',
+      background_color: '#edf2f4',
       display: 'standalone',
       icons: [
         { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },

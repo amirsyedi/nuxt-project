@@ -5,7 +5,7 @@
       fullScreen
       :is-loading="isLoading"
       size="53px"
-      color="#3498db"
+      color="#8d99ae"
       thickness="6px"
     />
     <!-- <MainCard> -->

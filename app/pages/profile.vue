@@ -7,7 +7,7 @@
       fullScreen
       :is-loading="isLoading"
       size="53px"
-      color="#3498db"
+      color="#8d99ae"
       thickness="6px"
     />
     <!-- FIXED: Repaired modal markup syntax, tied v-model correctly, and added fallback content -->

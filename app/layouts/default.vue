@@ -1,6 +1,6 @@
 <!-- layouts/default.vue -->
 <template>
-  <div class="min-h-screen bg-gray-300">
+  <div class="min-h-screen bg-brand_bg">
     <!-- Auto-imported from components/Sidebar.vue -->
     <Sidebar />
     
@@ -13,7 +13,7 @@
         <div v-if="!isSidebarOpen" class="mb-4 hidden lg:block">
           <button
             type="button"
-            class="rounded-md bg-zinc-900 p-2 text-gray-200 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="rounded-md bg-brand p-2 text-gray-200 hover:bg-zinc-700 focus:outline-none focus:ring-2 focus:ring-brand_muted"
             aria-label="Open sidebar"
             @click="isSidebarOpen = true"
           >
